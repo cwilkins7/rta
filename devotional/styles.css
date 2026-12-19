@@ -105,6 +105,20 @@ h2 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: 
   padding: 14px;
 }
 
+.notes summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; min-height: 28px; }
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary h2 { margin: 0; }
+.notes summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+.notes details:not([open]) summary::after { transform: rotate(-90deg); }
+.note { border-top: 1px solid var(--line); padding: 12px 0 2px; }
+.note:first-child { margin-top: 10px; }
+.note-ref { font-weight: 600; font-size: .85rem; color: var(--accent); margin: 0 0 4px; }
+.note p, .note li { margin: 0 0 8px; font-size: .97rem; }
+.note ul { margin: 0 0 8px; padding-left: 1.2em; }
+.attribution { color: var(--muted); font-size: .75rem; margin: 12px 0 0; }
+.attribution a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .notes summary::after { transition: none; } }
+
 .question { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 14px; }
 
 .field { display: block; margin-bottom: 12px; }

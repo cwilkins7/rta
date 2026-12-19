@@ -1,5 +1,5 @@
 // Caches the app shell and the Bible books it has opened, so the app works offline.
-const CACHE = "devo-v4";
+const CACHE = "devo-v5";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "plan.js", "series.js", "icon.svg", "manifest.webmanifest", "bible/index.json"];
 
 self.addEventListener("install", (e) => {
@@ -17,8 +17,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  // Bible text never changes: serve it from the cache once it has been fetched.
-  if (url.pathname.includes("/bible/")) {
+  // Bible text and notes never change: serve it from the cache once it has been fetched.
+  if (url.pathname.includes("/bible/") || url.pathname.includes("/notes/")) {
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
         const copy = res.clone();

@@ -222,6 +222,75 @@
     }
   }
 
+  // ---------- study notes ----------
+  // notes/<CODE>.json is built by tools/build_notes.py (see that file for the format).
+  const notesCache = {};
+  async function getNotes(code) {
+    if (!(code in notesCache)) {
+      const res = await fetch(`notes/${code}.json`);
+      notesCache[code] = res.ok ? (await res.json()).notes : [];
+    }
+    return notesCache[code];
+  }
+
+  // Notes that start inside the passage, plus overviews from the same chapter that cover its start.
+  function notesForRange(notes, r) {
+    const from = r.c1 * 1000 + r.v1;
+    const to = r.c2 * 1000 + (r.v2 === Infinity ? 999 : r.v2);
+    return notes.filter(([start, end]) =>
+      (start >= from && start <= to) ||
+      (start < from && end >= from && Math.floor(start / 1000) === r.c1));
+  }
+
+  function segmentsTo(el, segs) {
+    for (const s of segs) {
+      if (typeof s === "string") { el.append(document.createTextNode(s)); continue; }
+      const t = document.createElement(s[0] === "b" ? "strong" : "em");
+      t.textContent = s[1];
+      el.append(t);
+    }
+  }
+
+  async function renderNotes(code, range, token) {
+    const card = $("notesCard");
+    let picked = [];
+    try { picked = notesForRange(await getNotes(code), range); } catch { /* notes are optional */ }
+    if (token !== loadToken) return;
+    card.hidden = !picked.length;
+    $("notesCount").textContent = picked.length ? `(${picked.length})` : "";
+    const list = $("notesList");
+    list.replaceChildren();
+    for (const [, , label, blocks] of picked) {
+      const div = document.createElement("div");
+      div.className = "note";
+      const ref = document.createElement("p");
+      ref.className = "note-ref";
+      ref.textContent = label;
+      div.append(ref);
+      let ul = null;
+      for (const [kind, segs] of blocks) {
+        if (kind === "li") {
+          if (!ul) { ul = document.createElement("ul"); div.append(ul); }
+          const li = document.createElement("li");
+          segmentsTo(li, segs);
+          ul.append(li);
+        } else {
+          ul = null;
+          const p = document.createElement(kind === "h" ? "h4" : "p");
+          segmentsTo(p, segs);
+          div.append(p);
+        }
+      }
+      list.append(div);
+    }
+  }
+
+  $("notesDetails").open = settings.notesOpen === true;
+  $("notesDetails").addEventListener("toggle", () => {
+    settings.notesOpen = $("notesDetails").open;
+    save(KEYS.settings, settings);
+  });
+
   function showNotice(text) {
     const div = document.createElement("div");
     div.className = "notice";
@@ -241,11 +310,13 @@
       const tokens = selectTokens(book, range);
       if (!tokens.length) throw new Error(`No text found for ${ref}.`);
       renderTokens(tokens);
+      renderNotes(r.code, range, token);
       const partial = r.v1 !== 1 || r.v2 !== Infinity;
       $("fullBtn").hidden = !partial;
       $("fullBtn").textContent = fullChapter ? "Show today's verses only" : "Read the whole chapter";
     } catch (err) {
       if (token !== loadToken) return;
+      $("notesCard").hidden = true;
       showNotice(err instanceof TypeError
         ? "Couldn't load today's passage. Check your connection and try again."
         : err.message);
@@ -409,6 +480,7 @@
   $("settingsDialog").addEventListener("close", () => {
     if ($("settingsDialog").returnValue !== "save") return;
     settings = {
+      ...settings,
       showVerses: $("showVerses").checked,
       showHeadings: $("showHeadings").checked,
     };

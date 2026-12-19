@@ -6,7 +6,7 @@ A small daily devotional web app: one passage of Scripture (Berean Standard Bibl
 
 1. **Be still**: an optional one-minute pause with a breathing guide.
 2. **Read**: the day's passage from the Berean Standard Bible, with a button to read the whole chapter.
-3. **Reflect**: what stood out, plus a question written for that passage.
+3. **Reflect**: what stood out, plus a question written for that passage. Optional study notes explain the passage.
 4. **Pray**: turn what you read into a short prayer, then mark the day complete.
 
 Entries save automatically on the device. The Journal lists past entries and can export them as Markdown. A streak counter tracks consecutive completed days.
@@ -26,6 +26,29 @@ python3 tools/build_bsb.py /path/to/bsb bible
 ```
 
 Headings, psalm titles and poetry line breaks are kept. Footnotes and cross references are left out.
+
+## Study notes
+
+A collapsible **Study notes** section under the passage shows the notes for that day's
+verses, plus any overview note for the section they belong to.
+
+The notes are **Aquifer Open Study Notes** © 2026 Mission Mutual, an adaptation of
+*Tyndale Open Study Notes* © 2023 Tyndale House Publishers, both under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Aquifer rewrote Tyndale's notes
+in simpler English so they translate well; the content and verse coverage follow Tyndale's.
+The license requires the credit line shown under the notes, and any changes to the notes'
+text must be shared under the same license.
+
+They are bundled in `notes/`, one JSON file per book (about 5 MB), generated with:
+
+```sh
+git clone --depth 1 https://github.com/BibleAquifer/AquiferOpenStudyNotes /path/to/aosn
+python3 tools/build_notes.py /path/to/aosn/eng/json notes bible/index.json
+```
+
+To use different notes later (for example Tyndale's original text, or your own), write a
+converter that produces the same format, described at the top of `tools/build_notes.py`, and
+update the credit line in `index.html`.
 
 ## Reading plan
 
