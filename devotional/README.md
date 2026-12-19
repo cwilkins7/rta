@@ -56,9 +56,10 @@ Fill in `sermons.config.json`:
 
 | Setting | What to put there |
 |---|---|
-| `youtube.channelId` | The channel ID, which starts with `UC`. In YouTube Studio: Settings → Channel → Advanced settings. |
 | `youtube.channelUrl` | The channel link, for example `https://www.youtube.com/@yourchurch` |
-| `youtube.titleFilter` | Optional. Only videos whose titles match are kept, e.g. `sermon\|message`. Shorts are always skipped. |
+| `youtube.channelId` can stay empty | It is looked up from `channelUrl` on each run. |
+| `youtube.titleFilter` | Optional. Only videos whose titles match are kept, e.g. `sermon\|message`. Shorts and videos with zero views (scheduled or unused livestreams) are always skipped. |
+| `youtube.genericTitle` | Optional. When most videos share one title (for example the channel name), the card shows this instead. Default: `Sunday Service`. |
 | `podcast.feedUrl` | The podcast's RSS feed. In Spotify for Creators: Settings → Availability → RSS distribution. |
 | `podcast.spotifyUrl` | The show link, for example `https://open.spotify.com/show/...` |
 

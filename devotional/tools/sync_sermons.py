@@ -8,6 +8,7 @@ Settings live in sermons.config.json:
                        Optional: if empty, it is looked up from channelUrl (an @handle link).
   youtube.channelUrl   link to the channel, shown in the app
   youtube.titleFilter  optional regular expression; only matching video titles are kept
+  youtube.genericTitle label used when the same title repeats on most videos (default "Sunday Service")
   podcast.feedUrl      the podcast's RSS feed (the same feed Spotify reads)
   podcast.spotifyUrl   link to the show on Spotify, shown in the app
   podcast.titleFilter  optional regular expression for episode titles
@@ -78,6 +79,10 @@ def youtube(cfg, keep):
         href = link.get("href") if link is not None else ""
         if "/shorts/" in href or not keep_title(title, cfg.get("titleFilter")):
             continue
+        # Zero views usually means a scheduled or unused livestream, not the finished service.
+        stats = e.find("media:group/media:community/media:statistics", NS)
+        if stats is not None and stats.get("views") == "0":
+            continue
         vid = e.findtext("yt:videoId", "", NS)
         thumb = e.find("media:group/media:thumbnail", NS)
         items.append({
@@ -86,6 +91,14 @@ def youtube(cfg, keep):
             "published": e.findtext("atom:published", "", NS),
             "thumbnail": thumb.get("url") if thumb is not None else "",
         })
+    # If most videos share one title (e.g. the channel name), it says nothing about the
+    # sermon, so show a plain label instead. Real sermon titles come through unchanged.
+    titles = [i["title"] for i in items]
+    for t in set(titles):
+        if titles.count(t) >= 3 and titles.count(t) * 2 >= len(titles):
+            for i in items:
+                if i["title"] == t:
+                    i["title"] = cfg.get("genericTitle") or "Sunday Service"
     return items[:keep]
 
 

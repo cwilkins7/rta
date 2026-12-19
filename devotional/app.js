@@ -262,7 +262,10 @@
     $("sermonTitle").textContent = main.title;
     $("sermonDate").textContent = new Date(main.published).toLocaleDateString(undefined, { dateStyle: "long" });
     setLink("sermonThumbLink", video?.thumbnail ? video.url : "");
-    if (video?.thumbnail) $("sermonThumb").src = video.thumbnail;
+    if (video?.thumbnail) {
+      $("sermonThumb").onerror = () => { $("sermonThumbLink").hidden = true; };
+      $("sermonThumb").src = video.thumbnail;
+    }
     setLink("watchBtn", video?.url);
 
     // Spotify's episode pages aren't in the RSS feed, so link the show on Spotify when we have it.
