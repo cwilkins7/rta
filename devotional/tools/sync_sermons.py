@@ -4,7 +4,8 @@
 Usage: python3 tools/sync_sermons.py [--config sermons.config.json] [--out sermons.json]
 
 Settings live in sermons.config.json:
-  youtube.channelId    the channel's ID (starts with "UC"); its public feed needs no API key
+  youtube.channelId    the channel's ID (starts with "UC"); its public feed needs no API key.
+                       Optional: if empty, it is looked up from channelUrl (an @handle link).
   youtube.channelUrl   link to the channel, shown in the app
   youtube.titleFilter  optional regular expression; only matching video titles are kept
   podcast.feedUrl      the podcast's RSS feed (the same feed Spotify reads)
@@ -47,8 +48,25 @@ def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def channel_id_from_page(url):
+    """Find a channel's UC… ID from its page, e.g. https://www.youtube.com/@name."""
+    html = fetch(url).decode("utf-8", "replace")
+    for pattern in (
+        r'<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"',
+        r'"externalId":"(UC[\w-]{22})"',
+        r'"channelId":"(UC[\w-]{22})"',
+    ):
+        m = re.search(pattern, html)
+        if m:
+            return m.group(1)
+    raise ValueError(f"couldn't find a channel ID on {url}")
+
+
 def youtube(cfg, keep):
     channel = cfg.get("channelId", "").strip()
+    if not channel and cfg.get("channelUrl", "").strip():
+        channel = channel_id_from_page(cfg["channelUrl"].strip())
+        print(f"youtube: channel ID {channel} (from {cfg['channelUrl'].strip()})")
     if not channel:
         return None
     url = channel if "://" in channel else f"https://www.youtube.com/feeds/videos.xml?channel_id={channel}"
