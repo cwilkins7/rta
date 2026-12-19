@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Morning Devotional</title>
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <button id="prevDay" class="icon-btn" aria-label="Previous day">‹</button>
+    <div class="date-wrap">
+      <div id="dateLabel" class="date"></div>
+      <button id="todayBtn" class="link-btn" hidden>Back to today</button>
+    </div>
+    <button id="nextDay" class="icon-btn" aria-label="Next day">›</button>
+  </header>
+
+  <main>
+    <section class="card intro">
+      <p class="eyebrow">Day <span id="dayNum"></span> · <span id="streak"></span></p>
+      <h1 id="title"></h1>
+      <p id="ref" class="ref"></p>
+    </section>
+
+    <section class="card">
+      <h2>Be still</h2>
+      <p class="muted">Take a minute of quiet before you read. Breathe slowly and ask God to speak.</p>
+      <button id="stillBtn" class="btn ghost">Start 1-minute pause</button>
+    </section>
+
+    <section class="card">
+      <h2>Read</h2>
+      <div id="passage" class="passage" aria-live="polite"></div>
+      <p class="actions-row">
+        <a id="esvLink" class="link-btn" target="_blank" rel="noopener">Open on esv.org ↗</a>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Reflect</h2>
+      <p id="question" class="question"></p>
+      <label class="field">
+        <span>What stood out to you?</span>
+        <textarea id="observe" rows="3" placeholder="A word, a phrase, a verse…"></textarea>
+      </label>
+      <label class="field">
+        <span>Your response to today's question</span>
+        <textarea id="reflect" rows="4"></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Pray</h2>
+      <p class="muted">Turn what you read into a short prayer: praise, confession, thanks, or a request.</p>
+      <label class="field">
+        <span class="sr-only">Prayer</span>
+        <textarea id="pray" rows="3" placeholder="Lord…"></textarea>
+      </label>
+      <button id="doneBtn" class="btn">Mark today complete</button>
+      <p id="saved" class="muted small" aria-live="polite"></p>
+    </section>
+
+    <nav class="footer-nav">
+      <button id="journalBtn" class="link-btn">Journal</button>
+      <button id="settingsBtn" class="link-btn">Settings</button>
+    </nav>
+
+    <p class="copyright">
+      Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®),
+      © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission.
+      All rights reserved.
+    </p>
+  </main>
+
+  <dialog id="stillDialog" class="still">
+    <div class="breath" aria-hidden="true"></div>
+    <p id="stillCount" class="still-count">60</p>
+    <p class="muted">Breathe in… breathe out…</p>
+    <button id="stillClose" class="btn ghost">Done</button>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label class="field">
+        <span>ESV API key</span>
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="muted small">
+        The app reads each day's passage from the free ESV API. Create a key at
+        <a href="https://api.esv.org/account/create-application/" target="_blank" rel="noopener">api.esv.org</a>
+        (choose non-commercial use) and paste it here. It is stored only on this device.
+      </p>
+      <label class="check">
+        <input id="showVerses" type="checkbox" checked> Show verse numbers
+      </label>
+      <label class="check">
+        <input id="showHeadings" type="checkbox"> Show section headings
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button id="saveSettings" value="save" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="journalDialog" class="journal">
+    <h2>Journal</h2>
+    <div id="journalList"></div>
+    <div class="dialog-actions">
+      <button id="exportBtn" class="btn ghost">Export</button>
+      <button id="journalClose" class="btn">Close</button>
+    </div>
+  </dialog>
+
+  <script src="plan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
