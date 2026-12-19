@@ -63,15 +63,38 @@ h2 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: 
 .passage {
   font-family: var(--serif);
   font-size: 1.15rem;
-  line-height: 1.75;
-  white-space: pre-wrap;
+  line-height: 1.7;
 }
+.passage p { margin: 0 0 .7em; }
+.passage .q1, .passage .q2, .passage .qr, .passage .li1, .passage .li2 {
+  margin: 0; padding-left: 2em; text-indent: -1.4em;
+}
+.passage .q2 { padding-left: 3.2em; }
+.passage .li2 { padding-left: 3.2em; }
+.passage .qr { text-align: right; font-style: italic; }
+.passage .pc { text-align: center; }
+.passage .pi1 { padding-left: 1.5em; }
+.passage .stanza { height: .7em; }
+.passage .heading {
+  font-family: var(--sans);
+  font-size: .95rem;
+  font-weight: 600;
+  margin: 1.2em 0 .4em;
+}
+.passage .heading:first-child { margin-top: 0; }
+.passage .d { font-style: italic; color: var(--muted); }
 .passage .vn {
   font-family: var(--sans);
-  font-size: .65em;
+  font-size: .62em;
   color: var(--muted);
-  vertical-align: super;
-  margin-right: 2px;
+  margin-right: 3px;
+  text-indent: 0;
+}
+.passage .cn {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 6px;
 }
 .notice {
   font-family: var(--sans);

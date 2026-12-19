@@ -5,9 +5,7 @@
   const KEYS = {
     entries: "devo.entries",
     settings: "devo.settings",
-    cache: "devo.passageCache",
   };
-  const CACHE_LIMIT = 5; // the ESV API terms limit how much text may be kept locally
 
   const $ = (id) => document.getElementById(id);
   const load = (k, fallback) => {
@@ -15,7 +13,8 @@
   };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-  let settings = Object.assign({ apiKey: "", showVerses: true, showHeadings: false }, load(KEYS.settings, {}));
+  let settings = Object.assign({ showVerses: true, showHeadings: true }, load(KEYS.settings, {}));
+  let fullChapter = false;
   let entries = load(KEYS.entries, {});
   let current = startOfDay(new Date());
 
@@ -34,6 +33,7 @@
 
   // ---------- render ----------
   function render() {
+    fullChapter = false;
     const today = startOfDay(new Date());
     const reading = readingFor(current);
     const key = isoDate(current);
@@ -51,7 +51,6 @@
     $("title").textContent = reading.title;
     $("ref").textContent = reading.ref;
     $("question").textContent = reading.question;
-    $("esvLink").href = "https://www.esv.org/" + encodeURIComponent(reading.ref).replace(/%20/g, "+");
 
     $("observe").value = entry.observe || "";
     $("reflect").value = entry.reflect || "";
@@ -77,94 +76,149 @@
   }
 
   // ---------- passage ----------
-  function showNotice(nodes) {
+  // Scripture comes from the bundled Berean Standard Bible files in bible/.
+  let bibleIndex = null;
+  const bookCache = {};
+
+  async function getIndex() {
+    if (!bibleIndex) bibleIndex = await (await fetch("bible/index.json")).json();
+    return bibleIndex;
+  }
+  async function getBook(code) {
+    if (!bookCache[code]) {
+      const res = await fetch(`bible/${code}.json`);
+      if (!res.ok) throw new Error(`Missing book file ${code}.json`);
+      bookCache[code] = await res.json();
+    }
+    return bookCache[code];
+  }
+
+  // "Genesis 1:1-2:3", "Psalm 23", "Matthew 5:1-12", "Psalm 23-24"
+  function parseRef(ref, index) {
+    const m = ref.trim().match(/^(.+?)\s+(\d+)(?::(\d+))?(?:\s*[-–]\s*(?:(\d+):)?(\d+))?$/);
+    if (!m) throw new Error(`Couldn't read the reference "${ref}".`);
+    const code = index.aliases[m[1].toLowerCase()];
+    if (!code) throw new Error(`Unknown book "${m[1]}".`);
+    const c1 = +m[2];
+    const v1 = m[3] ? +m[3] : 1;
+    let c2 = c1, v2 = Infinity;
+    if (m[5]) {
+      if (m[4]) { c2 = +m[4]; v2 = +m[5]; }
+      else if (m[3]) { v2 = +m[5]; }   // Matthew 5:1-12
+      else { c2 = +m[5]; }             // Psalm 23-24
+    }
+    return { code, c1, v1, c2, v2 };
+  }
+
+  // Pick the tokens between start and end verse, keeping headings and paragraph
+  // breaks that lead into a verse inside the range.
+  function selectTokens(book, r) {
+    const out = [];
+    for (let c = r.c1; c <= r.c2; c++) {
+      const tokens = book.chapters[c - 1];
+      if (!tokens) break;
+      const from = c === r.c1 ? r.v1 : 1;
+      const to = c === r.c2 ? r.v2 : Infinity;
+      let verse = 0, pending = [];
+      for (const t of tokens) {
+        if (Array.isArray(t) && t[0] === "v") {
+          verse = t[1];
+          if (verse >= from && verse <= to) {
+            out.push(...pending, { verse, chapter: c, first: c !== r.c1 && verse === 1 });
+          }
+          pending = [];
+          continue;
+        }
+        const isText = typeof t === "string";
+        const inRange = verse >= from && verse <= to;
+        if (isText) {
+          if (inRange && verse > 0) out.push(t);
+          else pending = []; // marks before out-of-range text belong to that text
+        } else {
+          // A paragraph mark inside a verse that is in range continues the verse.
+          if (t[0] === "p" && inRange && verse > 0 && !pending.length) out.push(t);
+          else pending.push(t);
+        }
+      }
+    }
+    while (out.length && Array.isArray(out[out.length - 1])) out.pop(); // no empty trailing paragraph
+    return out;
+  }
+
+  function renderTokens(tokens) {
     const box = $("passage");
     box.replaceChildren();
+    let block = null;
+    const newBlock = (cls) => {
+      block = document.createElement("p");
+      block.className = cls;
+      box.append(block);
+      return block;
+    };
+    for (const t of tokens) {
+      if (typeof t === "string") {
+        (block || newBlock("p")).append(document.createTextNode(t + " "));
+      } else if (t.verse !== undefined) {
+        if (!block) newBlock("p");
+        if (t.first) {
+          const s = document.createElement("span");
+          s.className = "cn"; s.textContent = t.chapter;
+          block.append(s);
+        } else if (settings.showVerses) {
+          const s = document.createElement("sup");
+          s.className = "vn"; s.textContent = t.verse;
+          block.append(s);
+        }
+      } else if (t[0] === "p") {
+        if (t[1] === "b") { block = null; box.append(Object.assign(document.createElement("div"), { className: "stanza" })); }
+        else newBlock(t[1]);
+      } else if (t[0] === "s") {
+        if (!settings.showHeadings) continue;
+        const h = document.createElement("h3");
+        h.className = "heading"; h.textContent = t[1];
+        box.append(h); block = null;
+      } else if (t[0] === "d") {
+        const d = document.createElement("p");
+        d.className = "d"; d.textContent = t[1];
+        box.append(d); block = null;
+      }
+    }
+  }
+
+  function showNotice(text) {
     const div = document.createElement("div");
     div.className = "notice";
-    div.append(...nodes);
-    box.append(div);
-  }
-
-  function renderPassageText(text) {
-    const box = $("passage");
-    box.replaceChildren();
-    // Split out verse markers like "[16]" so they can be styled, without using innerHTML.
-    const parts = text.split(/\[(\d+)\]\s?/);
-    parts.forEach((part, i) => {
-      if (i % 2 === 1) {
-        if (!settings.showVerses) return;
-        const s = document.createElement("span");
-        s.className = "vn";
-        s.textContent = part;
-        box.append(s);
-      } else if (part) {
-        box.append(document.createTextNode(part));
-      }
-    });
-  }
-
-  function cleanText(raw) {
-    // Drop leading blank lines and trailing whitespace; keep poetry indentation.
-    return raw.replace(/^\s*\n/, "").replace(/\s+$/, "").replace(/\n{3,}/g, "\n\n");
+    div.textContent = text;
+    $("passage").replaceChildren(div);
   }
 
   let loadToken = 0;
   async function loadPassage(ref) {
     const token = ++loadToken;
-    if (!settings.apiKey) {
-      const btn = document.createElement("button");
-      btn.className = "link-btn";
-      btn.textContent = "Add your ESV API key";
-      btn.onclick = openSettings;
-      showNotice([
-        document.createTextNode(`Read ${ref} in your Bible or on esv.org, or `),
-        btn,
-        document.createTextNode(" to show the text here."),
-      ]);
-      return;
-    }
-
-    const cacheKey = `${ref}|${settings.showHeadings ? 1 : 0}`;
-    const cache = load(KEYS.cache, []);
-    const hit = cache.find((c) => c.key === cacheKey);
-    if (hit) { renderPassageText(hit.text); return; }
-
-    showNotice([document.createTextNode("Loading…")]);
-    const params = new URLSearchParams({
-      q: ref,
-      "include-passage-references": "false",
-      "include-verse-numbers": "true",
-      "include-first-verse-numbers": "true",
-      "include-footnotes": "false",
-      "include-footnote-body": "false",
-      "include-headings": String(settings.showHeadings),
-      "include-short-copyright": "false",
-      "include-copyright": "false",
-      "indent-poetry": "true",
-      "indent-paragraphs": "2",
-    });
     try {
-      const res = await fetch(`https://api.esv.org/v3/passage/text/?${params}`, {
-        headers: { Authorization: `Token ${settings.apiKey}` },
-      });
-      if (res.status === 401 || res.status === 403) throw new Error("The ESV API did not accept your key. Check it in Settings.");
-      if (!res.ok) throw new Error(`The ESV API returned an error (${res.status}).`);
-      const data = await res.json();
-      const text = cleanText((data.passages || []).join("\n\n"));
-      if (!text) throw new Error("No text came back for this passage.");
+      const index = await getIndex();
+      const r = parseRef(ref, index);
+      const range = fullChapter ? { ...r, v1: 1, v2: Infinity } : r;
+      const book = await getBook(r.code);
       if (token !== loadToken) return;
-      renderPassageText(text);
-      const next = [{ key: cacheKey, text }, ...cache.filter((c) => c.key !== cacheKey)].slice(0, CACHE_LIMIT);
-      save(KEYS.cache, next);
+      const tokens = selectTokens(book, range);
+      if (!tokens.length) throw new Error(`No text found for ${ref}.`);
+      renderTokens(tokens);
+      const partial = r.v1 !== 1 || r.v2 !== Infinity;
+      $("fullBtn").hidden = !partial;
+      $("fullBtn").textContent = fullChapter ? "Show today's verses only" : "Read the whole chapter";
     } catch (err) {
       if (token !== loadToken) return;
-      const msg = err instanceof TypeError
-        ? "Couldn't reach the ESV API. Check your connection, or use the esv.org link below."
-        : err.message;
-      showNotice([document.createTextNode(msg)]);
+      showNotice(err instanceof TypeError
+        ? "Couldn't load today's passage. Check your connection and try again."
+        : err.message);
     }
   }
+
+  $("fullBtn").addEventListener("click", () => {
+    fullChapter = !fullChapter;
+    loadPassage(readingFor(current).ref);
+  });
 
   // ---------- journal ----------
   let saveTimer;
@@ -257,7 +311,6 @@
 
   // ---------- settings ----------
   function openSettings() {
-    $("apiKey").value = settings.apiKey;
     $("showVerses").checked = settings.showVerses;
     $("showHeadings").checked = settings.showHeadings;
     $("settingsDialog").showModal();
@@ -265,7 +318,6 @@
   $("settingsDialog").addEventListener("close", () => {
     if ($("settingsDialog").returnValue !== "save") return;
     settings = {
-      apiKey: $("apiKey").value.trim(),
       showVerses: $("showVerses").checked,
       showHeadings: $("showHeadings").checked,
     };

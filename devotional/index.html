@@ -38,7 +38,7 @@
       <h2>Read</h2>
       <div id="passage" class="passage" aria-live="polite"></div>
       <p class="actions-row">
-        <a id="esvLink" class="link-btn" target="_blank" rel="noopener">Open on esv.org ↗</a>
+        <button id="fullBtn" class="link-btn" hidden>Read the whole chapter</button>
       </p>
     </section>
 
@@ -72,9 +72,9 @@
     </nav>
 
     <p class="copyright">
-      Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®),
-      © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission.
-      All rights reserved.
+      Scripture quotations are from The Holy Bible, Berean Standard Bible (BSB),
+      produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the
+      Berean Bible Translation Committee. This text has been dedicated to the public domain.
     </p>
   </main>
 
@@ -88,20 +88,11 @@
   <dialog id="settingsDialog">
     <form method="dialog">
       <h2>Settings</h2>
-      <label class="field">
-        <span>ESV API key</span>
-        <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
-      </label>
-      <p class="muted small">
-        The app reads each day's passage from the free ESV API. Create a key at
-        <a href="https://api.esv.org/account/create-application/" target="_blank" rel="noopener">api.esv.org</a>
-        (choose non-commercial use) and paste it here. It is stored only on this device.
-      </p>
       <label class="check">
         <input id="showVerses" type="checkbox" checked> Show verse numbers
       </label>
       <label class="check">
-        <input id="showHeadings" type="checkbox"> Show section headings
+        <input id="showHeadings" type="checkbox" checked> Show section headings
       </label>
       <div class="dialog-actions">
         <button value="cancel" class="btn ghost">Cancel</button>

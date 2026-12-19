@@ -1,6 +1,6 @@
 // A 60-day rotation of passages, each with a theme and a reflection question.
 // The day of the year picks the entry, so the cycle repeats about six times a year.
-// Scripture text is NOT stored here. It is fetched from the ESV API at read time.
+// The passage text comes from the bundled Berean Standard Bible files in bible/.
 window.PLAN = [
   { ref: "Psalm 1", title: "Planted", question: "What is shaping your thinking this week? What would it look like to delight in God's word today?" },
   { ref: "Matthew 5:1-12", title: "The Beatitudes", question: "Which of these blessings surprises you most right now, and why?" },
