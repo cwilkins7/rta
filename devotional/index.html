@@ -66,9 +66,24 @@
       <p id="saved" class="muted small" aria-live="polite"></p>
     </section>
 
+    <section id="sermonCard" class="card sermon" hidden>
+      <h2>Sunday's message</h2>
+      <a id="sermonThumbLink" class="thumb-link" target="_blank" rel="noopener" hidden>
+        <img id="sermonThumb" alt="" loading="lazy">
+      </a>
+      <p id="sermonTitle" class="sermon-title"></p>
+      <p id="sermonDate" class="muted small"></p>
+      <p class="sermon-actions">
+        <a id="watchBtn" class="btn" target="_blank" rel="noopener" hidden>Watch on YouTube</a>
+        <a id="listenBtn" class="btn ghost" target="_blank" rel="noopener" hidden>Listen on Spotify</a>
+      </p>
+    </section>
+
     <nav class="footer-nav">
       <button id="journalBtn" class="link-btn">Journal</button>
       <button id="settingsBtn" class="link-btn">Settings</button>
+      <a id="ytChannel" class="link-btn" target="_blank" rel="noopener" hidden>YouTube</a>
+      <a id="spChannel" class="link-btn" target="_blank" rel="noopener" hidden>Spotify</a>
     </nav>
 
     <p class="copyright">

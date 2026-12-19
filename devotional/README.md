@@ -33,6 +33,38 @@ Headings, psalm titles and poetry line breaks are kept. Footnotes and cross refe
 The day of the year picks the entry. Edit or extend that file to change the plan. References can be
 a chapter (`Psalm 23`), a verse range (`Matthew 5:1-12`), or a range across chapters (`Genesis 1:1-2:3`).
 
+## Sermon links (YouTube and Spotify)
+
+A "Sunday's message" card shows the most recent sermon as of the day being viewed, with
+**Watch on YouTube** and **Listen on Spotify** buttons. Channel links also appear in the footer.
+
+The data comes from public feeds, so no API keys are needed:
+
+- **YouTube**: every channel has a public feed of its newest videos (about the last 15).
+- **Podcast**: the show's RSS feed, the same one Spotify reads. Spotify doesn't put episode
+  links in that feed, so the Listen button opens the show on Spotify.
+
+`tools/sync_sermons.py` reads both feeds and writes `sermons.json`. The **Sync sermons**
+GitHub workflow (`.github/workflows/sync-sermons.yml`) runs it every morning and on Sunday
+afternoon, and commits any change. GitHub runs scheduled workflows only on the repository's
+default branch, so it starts once this is merged there; it can also be started by hand from the
+Actions tab.
+
+### Setup
+
+Fill in `sermons.config.json`:
+
+| Setting | What to put there |
+|---|---|
+| `youtube.channelId` | The channel ID, which starts with `UC`. In YouTube Studio: Settings → Channel → Advanced settings. |
+| `youtube.channelUrl` | The channel link, for example `https://www.youtube.com/@yourchurch` |
+| `youtube.titleFilter` | Optional. Only videos whose titles match are kept, e.g. `sermon\|message`. Shorts are always skipped. |
+| `podcast.feedUrl` | The podcast's RSS feed. In Spotify for Creators: Settings → Availability → RSS distribution. |
+| `podcast.spotifyUrl` | The show link, for example `https://open.spotify.com/show/...` |
+
+Run it once by hand to check: `python3 tools/sync_sermons.py`. If one feed is down, the
+previous data for it is kept and the job reports a failure.
+
 ## Running it
 
 It is a static site with no build step:

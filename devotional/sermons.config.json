@@ -1,0 +1,13 @@
+{
+  "youtube": {
+    "channelId": "",
+    "channelUrl": "",
+    "titleFilter": ""
+  },
+  "podcast": {
+    "feedUrl": "",
+    "spotifyUrl": "",
+    "titleFilter": ""
+  },
+  "keep": 15
+}

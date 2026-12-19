@@ -147,7 +147,13 @@ textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 
 }
 .actions-row { margin: 14px 0 0; }
 
-.footer-nav { display: flex; justify-content: center; gap: 28px; margin: 22px 0 10px; }
+.footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin: 22px 0 10px; }
+
+.sermon .thumb-link { display: block; margin-bottom: 12px; }
+.sermon img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; background: var(--line); }
+.sermon-title { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 2px; }
+.sermon-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+.sermon-actions .btn { text-decoration: none; }
 .copyright { color: var(--muted); font-size: .72rem; text-align: center; margin: 12px 8px 28px; }
 
 dialog {

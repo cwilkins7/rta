@@ -59,6 +59,7 @@
     $("saved").textContent = entry.updated ? "Saved on this device." : "";
 
     loadPassage(reading.ref);
+    sermonsReady.then(renderSermon);
   }
 
   function setDone(done) {
@@ -219,6 +220,56 @@
     fullChapter = !fullChapter;
     loadPassage(readingFor(current).ref);
   });
+
+  // ---------- sermons ----------
+  // sermons.json is refreshed by the "Sync sermons" GitHub workflow (tools/sync_sermons.py).
+  let sermons = null;
+  const sermonsReady = fetch("sermons.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((d) => { sermons = d; });
+
+  // The latest item published on or before the end of the given day.
+  function latestAsOf(list, day) {
+    const end = addDays(day, 1).getTime();
+    return (list || [])
+      .filter((s) => s.published && Date.parse(s.published) < end)
+      .sort((a, b) => Date.parse(b.published) - Date.parse(a.published))[0];
+  }
+
+  function setLink(id, url) {
+    const el = $(id);
+    el.hidden = !url;
+    if (url) el.href = url;
+  }
+
+  function renderSermon() {
+    const card = $("sermonCard");
+    const links = sermons?.links || {};
+    setLink("ytChannel", links.youtube);
+    setLink("spChannel", links.spotify);
+
+    const video = latestAsOf(sermons?.youtube, current);
+    let episode = latestAsOf(sermons?.podcast, current);
+    // Pair the episode with the video only when they are from the same week.
+    if (video && episode && Math.abs(Date.parse(video.published) - Date.parse(episode.published)) > 6 * 86400000) {
+      episode = null;
+    }
+    const main = video || episode;
+    card.hidden = !main;
+    if (!main) return;
+
+    $("sermonTitle").textContent = main.title;
+    $("sermonDate").textContent = new Date(main.published).toLocaleDateString(undefined, { dateStyle: "long" });
+    setLink("sermonThumbLink", video?.thumbnail ? video.url : "");
+    if (video?.thumbnail) $("sermonThumb").src = video.thumbnail;
+    setLink("watchBtn", video?.url);
+
+    // Spotify's episode pages aren't in the RSS feed, so link the show on Spotify when we have it.
+    const listen = links.spotify || episode?.url || episode?.audio;
+    setLink("listenBtn", episode || (!video && listen) ? listen : "");
+    $("listenBtn").textContent = links.spotify ? "Listen on Spotify" : "Listen";
+  }
 
   // ---------- journal ----------
   let saveTimer;
