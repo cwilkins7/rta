@@ -60,7 +60,7 @@ Fill in `sermons.config.json`:
 | `youtube.channelId` can stay empty | It is looked up from `channelUrl` on each run. |
 | `youtube.titleFilter` | Optional. Only videos whose titles match are kept, e.g. `sermon\|message`. Shorts and videos with zero views (scheduled or unused livestreams) are always skipped. |
 | `youtube.genericTitle` | Optional. When most videos share one title (for example the channel name), the card shows this instead. Default: `Sunday Service`. |
-| `podcast.feedUrl` | The podcast's RSS feed. In Spotify for Creators: Settings → Availability → RSS distribution. |
+| `podcast.feedUrl` | Optional. The podcast's RSS feed (in Spotify for Creators: Settings → Availability → RSS distribution). Adds episode titles and dates, and a card for weeks with no video. The Spotify button works without it. |
 | `podcast.spotifyUrl` | The show link, for example `https://open.spotify.com/show/...` |
 
 Run it once by hand to check: `python3 tools/sync_sermons.py`. If one feed is down, the

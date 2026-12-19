@@ -268,9 +268,10 @@
     }
     setLink("watchBtn", video?.url);
 
-    // Spotify's episode pages aren't in the RSS feed, so link the show on Spotify when we have it.
+    // Spotify's episode pages aren't in the RSS feed, so the button opens the show on Spotify.
+    // Without a Spotify link, fall back to the episode's own page or audio file.
     const listen = links.spotify || episode?.url || episode?.audio;
-    setLink("listenBtn", episode || (!video && listen) ? listen : "");
+    setLink("listenBtn", links.spotify || episode ? listen : "");
     $("listenBtn").textContent = links.spotify ? "Listen on Spotify" : "Listen";
   }
 
