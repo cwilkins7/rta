@@ -103,6 +103,8 @@ def main(src, out):
     index = {"books": [], "aliases": {}}
     for f in sorted(src.glob("*.usfm")):
         code, name, chapters = convert(f)
+        # Some source files lack an \id line; the book code is also in the filename (21ECCBSB.usfm).
+        code = code or re.match(r"\d*([1-3A-Z]{3})BSB", f.stem).group(1)
         (out / f"{code}.json").write_text(
             json.dumps({"code": code, "name": name, "chapters": chapters}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",

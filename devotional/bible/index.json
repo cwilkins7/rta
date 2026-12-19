@@ -101,7 +101,7 @@
    "chapters": 31
   },
   {
-   "code": null,
+   "code": "ECC",
    "name": "Ecclesiastes",
    "chapters": 12
   },
@@ -354,7 +354,7 @@
   "psalm": "PSA",
   "ps": "PSA",
   "proverbs": "PRO",
-  "ecclesiastes": null,
+  "ecclesiastes": "ECC",
   "song": "SNG",
   "song of solomon": "SNG",
   "song of songs": "SNG",
