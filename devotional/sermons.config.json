@@ -1,0 +1,13 @@
+{
+  "youtube": {
+    "channelId": "",
+    "channelUrl": "https://www.youtube.com/@discoverchurch",
+    "titleFilter": ""
+  },
+  "podcast": {
+    "feedUrl": "",
+    "spotifyUrl": "https://open.spotify.com/show/4lsw8E8mh1R5V1ei03kI6s",
+    "titleFilter": ""
+  },
+  "keep": 15
+}

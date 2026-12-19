@@ -1,0 +1,36 @@
+name: Sync sermons
+
+# Pulls the latest sermon videos (YouTube) and podcast episodes (Spotify's RSS feed)
+# into devotional/sermons.json. Scheduled runs happen on the default branch only.
+on:
+  schedule:
+    - cron: "17 21 * * 0"   # Sunday afternoon, after services are posted (UTC)
+    - cron: "43 11 * * *"   # every morning, to catch late uploads
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch feeds
+        run: python3 devotional/tools/sync_sermons.py
+      - name: Commit changes
+        # Runs even if one feed failed, so the other source's update is still saved.
+        if: success() || failure()
+        run: |
+          if git diff --quiet -- devotional/sermons.json && [ -z "$(git ls-files --others --exclude-standard devotional/sermons.json)" ]; then
+            echo "No sermon changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add devotional/sermons.json
+          git commit -m "Update sermon feed"
+          git push

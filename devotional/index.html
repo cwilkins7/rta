@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Morning Devotional</title>
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <button id="prevDay" class="icon-btn" aria-label="Previous day">‹</button>
+    <div class="date-wrap">
+      <div id="dateLabel" class="date"></div>
+      <button id="todayBtn" class="link-btn" hidden>Back to today</button>
+    </div>
+    <button id="nextDay" class="icon-btn" aria-label="Next day">›</button>
+  </header>
+
+  <main>
+    <section class="card intro">
+      <p class="eyebrow"><span id="eyebrowLead"></span> · <span id="streak"></span></p>
+      <h1 id="title"></h1>
+      <p id="ref" class="ref"></p>
+    </section>
+
+    <section class="card">
+      <h2>Be still</h2>
+      <p class="muted">Take a minute of quiet before you read. Breathe slowly and ask God to speak.</p>
+      <button id="stillBtn" class="btn ghost">Start 1-minute pause</button>
+    </section>
+
+    <section class="card">
+      <h2>Read</h2>
+      <div id="passage" class="passage" aria-live="polite"></div>
+      <p class="actions-row">
+        <button id="fullBtn" class="link-btn" hidden>Read the whole chapter</button>
+      </p>
+    </section>
+
+    <section id="notesCard" class="card notes" hidden>
+      <details id="notesDetails">
+        <summary><h2>Study notes</h2> <span id="notesCount" class="muted small"></span></summary>
+        <div id="notesList"></div>
+        <p class="attribution">
+          From <a href="https://github.com/BibleAquifer/AquiferOpenStudyNotes" target="_blank" rel="noopener">Aquifer Open Study Notes</a>
+          © 2026 Mission Mutual, adapted from <cite>Tyndale Open Study Notes</cite> © 2023 Tyndale House Publishers.
+          Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>;
+          formatting adapted for this app.
+        </p>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Reflect</h2>
+      <p id="question" class="question"></p>
+      <label class="field">
+        <span>What stood out to you?</span>
+        <textarea id="observe" rows="3" placeholder="A word, a phrase, a verse…"></textarea>
+      </label>
+      <label class="field">
+        <span>Your response to today's question</span>
+        <textarea id="reflect" rows="4"></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Pray</h2>
+      <p class="muted">Turn what you read into a short prayer: praise, confession, thanks, or a request.</p>
+      <label class="field">
+        <span class="sr-only">Prayer</span>
+        <textarea id="pray" rows="3" placeholder="Lord…"></textarea>
+      </label>
+      <button id="doneBtn" class="btn">Mark today complete</button>
+      <p id="saved" class="muted small" aria-live="polite"></p>
+    </section>
+
+    <section id="sermonCard" class="card sermon" hidden>
+      <h2>Sunday's message</h2>
+      <a id="sermonThumbLink" class="thumb-link" target="_blank" rel="noopener" hidden>
+        <img id="sermonThumb" alt="" loading="lazy">
+      </a>
+      <p id="sermonTitle" class="sermon-title"></p>
+      <p id="sermonDate" class="muted small"></p>
+      <p class="sermon-actions">
+        <a id="watchBtn" class="btn" target="_blank" rel="noopener" hidden>Watch on YouTube</a>
+        <a id="listenBtn" class="btn ghost" target="_blank" rel="noopener" hidden>Listen on Spotify</a>
+      </p>
+    </section>
+
+    <nav class="footer-nav">
+      <button id="journalBtn" class="link-btn">Journal</button>
+      <button id="settingsBtn" class="link-btn">Settings</button>
+      <a id="ytChannel" class="link-btn" target="_blank" rel="noopener" hidden>YouTube</a>
+      <a id="spChannel" class="link-btn" target="_blank" rel="noopener" hidden>Spotify</a>
+    </nav>
+
+    <p class="copyright">
+      Scripture quotations are from The Holy Bible, Berean Standard Bible (BSB),
+      produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the
+      Berean Bible Translation Committee. This text has been dedicated to the public domain.
+    </p>
+  </main>
+
+  <dialog id="stillDialog" class="still">
+    <div class="breath" aria-hidden="true"></div>
+    <p id="stillCount" class="still-count">60</p>
+    <p class="muted">Breathe in… breathe out…</p>
+    <button id="stillClose" class="btn ghost">Done</button>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label class="check">
+        <input id="showVerses" type="checkbox" checked> Show verse numbers
+      </label>
+      <label class="check">
+        <input id="showHeadings" type="checkbox" checked> Show section headings
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button id="saveSettings" value="save" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="journalDialog" class="journal">
+    <h2>Journal</h2>
+    <div id="journalList"></div>
+    <div class="dialog-actions">
+      <button id="exportBtn" class="btn ghost">Export</button>
+      <button id="journalClose" class="btn">Close</button>
+    </div>
+  </dialog>
+
+  <script src="plan.js"></script>
+  <script src="series.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
