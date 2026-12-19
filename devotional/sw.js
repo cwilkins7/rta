@@ -1,6 +1,6 @@
 // Caches the app shell and the Bible books it has opened, so the app works offline.
-const CACHE = "devo-v3";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "plan.js", "icon.svg", "manifest.webmanifest", "bible/index.json"];
+const CACHE = "devo-v4";
+const SHELL = ["./", "index.html", "styles.css", "app.js", "plan.js", "series.js", "icon.svg", "manifest.webmanifest", "bible/index.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

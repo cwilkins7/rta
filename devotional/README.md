@@ -33,6 +33,20 @@ Headings, psalm titles and poetry line breaks are kept. Footnotes and cross refe
 The day of the year picks the entry. Edit or extend that file to change the plan. References can be
 a chapter (`Psalm 23`), a verse range (`Matthew 5:1-12`), or a range across chapters (`Genesis 1:1-2:3`).
 
+## Following the sermon series
+
+`series.js` holds one entry per Sunday: date, series name, sermon title and main passage.
+From that Sunday through Saturday, the daily reading follows the sermon instead of the
+60-day plan:
+
+- **Sunday** reads the passage before hearing it preached.
+- **Monday–Saturday** reread it, each day through a different question (what stayed with
+  you, what it shows about God, what it shows about us, what to trust or obey, who to share
+  it with, and a look back over the week).
+- Any day can be given its own reading or question with `days` (see the example in the file).
+
+Weeks with no entry use the 60-day plan. The series name replaces "Day N" at the top of the page.
+
 ## Sermon links (YouTube and Spotify)
 
 A "Sunday's message" card shows the most recent sermon as of the day being viewed, with

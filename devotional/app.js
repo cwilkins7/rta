@@ -29,7 +29,43 @@
   }
   function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return startOfDay(x); }
   function sameDay(a, b) { return isoDate(a) === isoDate(b); }
-  function readingFor(d) { return PLAN[(dayOfYear(d) - 1) % PLAN.length]; }
+  // Reflection questions for rereading the sermon passage through the week.
+  const WEEK_QUESTIONS = {
+    sun: "Read the passage you'll hear preached today. What questions do you bring to it?",
+    mon: "Read it again slowly. What word or phrase from Sunday's message stayed with you?",
+    tue: "What does this passage show you about who God is?",
+    wed: "What does it reveal about you, and about our need for God?",
+    thu: "Is there a promise to trust, a command to obey, or an example to follow here?",
+    fri: "Who in your life needs what this passage offers? How could you share it?",
+    sat: "Look back over the week. How has this passage shaped you? Pray it back to God.",
+  };
+  const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+  // The sermon whose week (that Sunday through Saturday) contains the given day.
+  function sermonFor(d) {
+    const day = isoDate(d);
+    let best = null;
+    for (const s of window.SERMONS || []) {
+      if (!s.date || !s.passage || s.date > day) continue;
+      const [y, m, dd] = s.date.split("-").map(Number);
+      const diff = Math.round((startOfDay(d) - new Date(y, m - 1, dd)) / 86400000);
+      if (diff <= 6 && (!best || s.date > best.date)) best = s;
+    }
+    return best;
+  }
+
+  function readingFor(d) {
+    const sermon = sermonFor(d);
+    if (!sermon) return PLAN[(dayOfYear(d) - 1) % PLAN.length];
+    const wd = WEEKDAYS[d.getDay()];
+    return {
+      ref: sermon.passage,
+      title: sermon.title || "Sunday's Sermon",
+      question: WEEK_QUESTIONS[wd],
+      ...(sermon.days?.[wd] || {}),
+      series: sermon.series || "Sunday's sermon",
+    };
+  }
 
   // ---------- render ----------
   function render() {
@@ -46,7 +82,7 @@
     $("nextDay").disabled = current >= today;
     $("nextDay").style.visibility = current >= today ? "hidden" : "visible";
 
-    $("dayNum").textContent = dayOfYear(current);
+    $("eyebrowLead").textContent = reading.series || `Day ${dayOfYear(current)}`;
     $("streak").textContent = streakText();
     $("title").textContent = reading.title;
     $("ref").textContent = reading.ref;
